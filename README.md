@@ -1,43 +1,50 @@
 # Scoop Bucket
 
-A personal Scoop bucket for various applications and tools.
+[![Tests](https://github.com/mora1n/scoop-morain/actions/workflows/ci.yml/badge.svg)](https://github.com/mora1n/scoop-morain/actions/workflows/ci.yml)
+[![Excavator](https://github.com/mora1n/scoop-morain/actions/workflows/excavator.yml/badge.svg)](https://github.com/mora1n/scoop-morain/actions/workflows/excavator.yml)
+
+A personal Scoop bucket for various applications and tools, with automated CI validation and scheduled updates via GitHub Actions.
 
 ## Installation
 
 Add this bucket to your Scoop installation:
 
 ```powershell
-scoop bucket add scoop-morain https://github.com/Mora1n/scoop-morain
+scoop bucket add scoop-morain https://github.com/mora1n/scoop-morain
 ```
 
 ## Available Apps
 
-### Weasel
+| App | Version | Description |
+| --- | --- | --- |
+| `kanata_wintercept` | `1.13.0` | Cross-platform software keyboard remapper with Interception driver support (GUI variant) |
+| `taskwarrior-tui` | `0.27.0` | Terminal user interface for Taskwarrior (`taskwarrior-tui`, `tt`) |
+| `weasel` | `0.17.4` | Rime Input Method Engine for Windows |
 
-Rime Input Method Engine for Windows - A powerful and customizable Chinese input method.
+### Kanata Wintercept
+
+A cross-platform software keyboard remapper with Interception driver support (GUI variant).
 
 **Install:**
 ```powershell
-# Requires administrator privileges
-scoop install sudo
-sudo scoop install scoop-morain/weasel
+scoop install scoop-morain/kanata_wintercept
 ```
 
 **Features:**
-- Rime input method engine with extensive customization
-- Support for multiple input schemas (Pinyin, Cangjie, etc.)
-- Highly configurable through YAML files
-- Active community and schema ecosystem
+- GUI wintercept variant (`kanata_windows_gui_wintercept_x64.exe`, alias: `kanata_wintercept`)
+- Automatic `interception.dll` extraction and bundling
+- Low-level keyboard input interception via the Interception driver
+- Configuration file persisted across updates
 
-**Version:** 0.17.4
+**Configuration Location:** `$SCOOP/persist/kanata_wintercept/kanata.kbd`
 
-**Note:** Please restart or log out of Windows after installation for the input method to take effect.
+**Note:** The [Interception driver](https://github.com/oblitum/Interception) must be installed once with administrator privileges before using the wintercept variant.
 
 ---
 
 ### Taskwarrior TUI
 
-A terminal user interface for Taskwarrior - An elegant and efficient task management interface.
+A terminal user interface for Taskwarrior.
 
 **Install:**
 ```powershell
@@ -45,12 +52,9 @@ scoop install scoop-morain/taskwarrior-tui
 ```
 
 **Features:**
-- Beautiful terminal UI for Taskwarrior
-- Fast and responsive task management
-- Full Taskwarrior functionality in an intuitive interface
-- Keyboard-driven workflow
-
-**Version:** 0.26.5
+- Fast, keyboard-driven terminal UI for Taskwarrior
+- Provides both `taskwarrior-tui` and `tt` commands
+- Supports 64-bit and 32-bit Windows builds
 
 **Note:** Requires Taskwarrior to be installed separately:
 ```powershell
@@ -59,30 +63,23 @@ scoop install main/task
 
 ---
 
-### Kanata Wintercept
+### Weasel
 
-A cross-platform software keyboard remapper with Interception driver support (GUI version).
+Rime Input Method Engine for Windows - A powerful and customizable Chinese input method.
 
 **Install:**
 ```powershell
-scoop install scoop-morain/kanata_wintercept
+scoop install scoop-morain/weasel
 ```
 
 **Features:**
-- GUI wintercept variant with Interception driver
-- Automatic dependency handling (interception.dll)
-- Low-level keyboard input interception
-- Configuration files persist across updates
+- Rime input method engine with extensive YAML customization
+- User data persisted automatically at `$SCOOP/persist/weasel/Rime`
+- Start Menu shortcuts for Settings, Deploy, Dictionary Manager, Sync, Setup, and Server
+- Automatic TSF IME registration/unregistration (prompts for UAC elevation when required) and startup registration
+- Built-in auto-update check disabled so updates are managed cleanly by Scoop
 
-**Version:** 1.10.1
-
-**Executable:** `kanata_windows_gui_wintercept_x64.exe`
-
-**Configuration Location:** `$SCOOP/persist/kanata_wintercept/`
-
-Place your `kanata.kbd` and other configuration files in the persist directory.
-
----
+**Note:** Please log out or restart Windows after installation if the input method does not take effect immediately.
 
 ## Usage
 
@@ -101,12 +98,24 @@ scoop update <app-name>
 
 ## Repository Structure
 
-```
+```text
 scoop-morain/
+├── .github/workflows/
+│   ├── ci.yml
+│   └── excavator.yml
+├── bin/
+│   ├── auto-pr.ps1
+│   ├── checkhashes.ps1
+│   ├── checkurls.ps1
+│   ├── checkver.ps1
+│   ├── formatjson.ps1
+│   ├── missing-checkver.ps1
+│   └── test.ps1
 ├── bucket/
 │   ├── kanata_wintercept.json
 │   ├── taskwarrior-tui.json
 │   └── weasel.json
+├── Scoop-Bucket.Tests.ps1
 ├── README.md
 └── LICENSE
 ```
@@ -139,4 +148,3 @@ MIT License
 - [Weasel](https://github.com/rime/weasel) - Rime Input Method Engine for Windows
 - [Taskwarrior TUI](https://github.com/kdheepak/taskwarrior-tui) - Terminal UI for Taskwarrior
 - [Kanata](https://github.com/jtroo/kanata) - Keyboard remapper
-

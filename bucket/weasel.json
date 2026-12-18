@@ -1,24 +1,68 @@
 {
     "version": "0.17.4",
+    "description": "Rime Input Method Engine for Windows (Weasel)",
     "homepage": "https://rime.im/",
     "license": "GPL-3.0-or-later",
-    "description": "Rime for Windows",
+    "notes": [
+        "Your Rime user data directory is persisted at:",
+        "  $persist_dir\\Rime",
+        "",
+        "Please log out or restart Windows if the Weasel input method does not take effect immediately."
+    ],
     "url": "https://github.com/rime/weasel/releases/download/0.17.4/weasel-0.17.4.0-installer.exe#/dl.7z",
     "hash": "cf509534a8f5f8af9c98ed7cbb8f135439f145a8cbe7e50ede42bb5b5ab45c29",
-    "persist": "Rime",
     "pre_install": [
-        "if(!(Test-Path \"$persist_dir\\Rime\")) {New-Item \"$persist_dir\\Rime\" -ItemType Directory | Out-Null}",
-        "$env:RIME_USER_DIR = \"$persist_dir\\Rime\"",
-        "& \"$dir\\WeaselSetup.exe\" /i",
-        "& \"$dir\\WeaselDeployer.exe\" /install",
-        "New-Item -Path 'HKCU:\\Software\\Rime\\Weasel' -Force | Out-Null",
-        "Set-ItemProperty -Path 'HKCU:\\Software\\Rime\\Weasel' -Name 'RimeUserDir' -Value \"$persist_dir\\Rime\" -Type String",
-        "& \"$dir\\WeaselServer.exe\""
+        "Remove-Item \"$dir\\`$PLUGINSDIR\" -Recurse -Force -ErrorAction SilentlyContinue",
+        "Get-Process -Name 'WeaselServer' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue"
     ],
-    "post_install": "Remove-Item \"$dir\\`$PLUGINSDIR\" -Recurse",
-    "uninstaller": {
-        "script": "Invoke-ExternalCommand \"$dir/uninstall.exe\" -ArgumentList '/S' -RunAs | Out-Null"
-    },
+    "post_install": [
+        "$weasel_dir = if (Test-Path \"$(Split-Path $dir)\\current\") { \"$(Split-Path $dir)\\current\" } else { $dir }",
+        "Start-Process \"$weasel_dir\\WeaselSetup.exe\" -ArgumentList \"/userdir:$persist_dir\\Rime\" -Wait",
+        "Start-Process \"$weasel_dir\\WeaselSetup.exe\" -ArgumentList '/du' -Wait",
+        "Start-Process \"$weasel_dir\\WeaselSetup.exe\" -ArgumentList '/i' -Wait",
+        "$deployArg = if ($cmd -eq 'update') { '/deploy' } else { '/install' }",
+        "Start-Process \"$weasel_dir\\WeaselDeployer.exe\" -ArgumentList $deployArg -Wait",
+        "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'WeaselServer' -Value \"`\"$weasel_dir\\WeaselServer.exe`\"\" -Type String",
+        "Start-Process \"$weasel_dir\\WeaselServer.exe\""
+    ],
+    "shortcuts": [
+        [
+            "WeaselDeployer.exe",
+            "Weasel\\Weasel Settings"
+        ],
+        [
+            "WeaselDeployer.exe",
+            "Weasel\\Weasel Deploy",
+            "/deploy"
+        ],
+        [
+            "WeaselDeployer.exe",
+            "Weasel\\Weasel Dictionary Manager",
+            "/dict"
+        ],
+        [
+            "WeaselDeployer.exe",
+            "Weasel\\Weasel Sync User Profile",
+            "/sync"
+        ],
+        [
+            "WeaselSetup.exe",
+            "Weasel\\Weasel Installation Preference"
+        ],
+        [
+            "WeaselServer.exe",
+            "Weasel\\Weasel Server"
+        ]
+    ],
+    "persist": "Rime",
+    "pre_uninstall": [
+        "if (Test-Path \"$dir\\WeaselServer.exe\") { Start-Process \"$dir\\WeaselServer.exe\" -ArgumentList '/quit' -Wait -ErrorAction SilentlyContinue }",
+        "Get-Process -Name 'WeaselServer' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue",
+        "if ($cmd -eq 'uninstall') {",
+        "    if (Test-Path \"$dir\\WeaselSetup.exe\") { Start-Process \"$dir\\WeaselSetup.exe\" -ArgumentList '/u' -Wait -ErrorAction SilentlyContinue }",
+        "    Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'WeaselServer' -ErrorAction SilentlyContinue",
+        "}"
+    ],
     "checkver": {
         "github": "https://github.com/rime/weasel"
     },
