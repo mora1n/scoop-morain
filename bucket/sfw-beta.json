@@ -6,7 +6,7 @@
     "notes": [
         "This package tracks SFW pre-releases (native Windows client with SFW.Service system service).",
         "Requires Windows 10 version 2004 or later and administrator privileges (will prompt via UAC if not elevated).",
-        "Uninstalling preserves user data by default so updates and reinstalls remain seamless."
+        "Launch SFW via 'sfw-beta' or from the Start Menu shortcut. Uninstalling preserves user data by default."
     ],
     "architecture": {
         "64bit": {
@@ -20,19 +20,34 @@
     },
     "installer": {
         "script": [
-            "$params = @{ FilePath = \"$dir\\setup.exe\"; ArgumentList = \"/S /D=$dir\\sing-box\"; Wait = $true }",
+            "$params = @{ FilePath = \"$dir\\setup.exe\"; ArgumentList = \"/D=$dir\\sing-box\"; Wait = $true; PassThru = $true }",
             "if (!(is_admin)) { $params.Verb = 'RunAs' }",
-            "Start-Process @params",
+            "$proc = Start-Process @params",
+            "if ($proc.ExitCode -ne 0 -or !(Test-Path \"$dir\\sing-box\\SFW.exe\")) {",
+            "    abort \"SFW installer failed or was cancelled (exit code: $($proc.ExitCode)).\"",
+            "}",
             "Remove-Item \"$dir\\setup.exe\" -Force -ErrorAction SilentlyContinue"
         ]
     },
+    "bin": [
+        [
+            "sing-box\\SFW.exe",
+            "sfw-beta"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "sing-box\\SFW.exe",
+            "SFW Beta"
+        ]
+    ],
     "uninstaller": {
         "script": [
             "$uninstaller = \"$dir\\sing-box\\Uninstall sing-box.exe\"",
             "if (Test-Path $uninstaller) {",
-            "    $params = @{ FilePath = $uninstaller; ArgumentList = '/S'; Wait = $true }",
+            "    $params = @{ FilePath = $uninstaller; ArgumentList = '/S'; Wait = $true; PassThru = $true }",
             "    if (!(is_admin)) { $params.Verb = 'RunAs' }",
-            "    Start-Process @params",
+            "    Start-Process @params | Out-Null",
             "}"
         ]
     },

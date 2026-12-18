@@ -97,7 +97,7 @@ scoop install scoop-morain/sfw-beta
 **Features:**
 - Supports 64-bit and ARM64 Windows builds
 - `sfw` extracts the embedded payload cleanly via Scoop's 7-Zip integration without creating a conflicting `sing-box` CLI shim
-- `sfw-beta` uses the official NSIS silent installer/uninstaller (with UAC elevation) to register `SFW.Service`, TUN support, and protocol handlers while keeping user data across updates
+- `sfw-beta` launches the official NSIS installer wizard pre-targeted to the Scoop app directory (with UAC elevation and exit-code verification) to register `SFW.Service`, TUN support, and protocol handlers while keeping user data across updates, and exposes the `sfw-beta` command and `SFW Beta` Start Menu shortcut
 
 **Note:** `sfw-beta` requires Windows 10 version 2004 or later and administrator privileges.
 
