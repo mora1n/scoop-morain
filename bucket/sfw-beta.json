@@ -20,11 +20,17 @@
     },
     "installer": {
         "script": [
-            "$params = @{ FilePath = \"$dir\\setup.exe\"; ArgumentList = \"/D=$dir\\sing-box\"; Wait = $true; PassThru = $true }",
-            "if (!(is_admin)) { $params.Verb = 'RunAs' }",
-            "$proc = Start-Process @params",
+            "$savedPsModulePath = $env:PSModulePath",
+            "try {",
+            "    $env:PSModulePath = \"$env:SystemRoot\\System32\\WindowsPowerShell\\v1.0\\Modules\"",
+            "    $params = @{ FilePath = \"$dir\\setup.exe\"; ArgumentList = \"/S /D=$dir\\sing-box\"; Wait = $true; PassThru = $true }",
+            "    if (!(is_admin)) { $params.Verb = 'RunAs' }",
+            "    $proc = Start-Process @params",
+            "} finally {",
+            "    $env:PSModulePath = $savedPsModulePath",
+            "}",
             "if ($proc.ExitCode -ne 0 -or !(Test-Path \"$dir\\sing-box\\SFW.exe\")) {",
-            "    abort \"SFW installer failed or was cancelled (exit code: $($proc.ExitCode)).\"",
+            "    abort \"SFW installer failed (exit code: $($proc.ExitCode)). Try running '$dir\\setup.exe' manually to view details.\"",
             "}",
             "Remove-Item \"$dir\\setup.exe\" -Force -ErrorAction SilentlyContinue"
         ]
@@ -45,9 +51,15 @@
         "script": [
             "$uninstaller = \"$dir\\sing-box\\Uninstall sing-box.exe\"",
             "if (Test-Path $uninstaller) {",
-            "    $params = @{ FilePath = $uninstaller; ArgumentList = '/S'; Wait = $true; PassThru = $true }",
-            "    if (!(is_admin)) { $params.Verb = 'RunAs' }",
-            "    Start-Process @params | Out-Null",
+            "    $savedPsModulePath = $env:PSModulePath",
+            "    try {",
+            "        $env:PSModulePath = \"$env:SystemRoot\\System32\\WindowsPowerShell\\v1.0\\Modules\"",
+            "        $params = @{ FilePath = $uninstaller; ArgumentList = '/S'; Wait = $true; PassThru = $true }",
+            "        if (!(is_admin)) { $params.Verb = 'RunAs' }",
+            "        Start-Process @params | Out-Null",
+            "    } finally {",
+            "        $env:PSModulePath = $savedPsModulePath",
+            "    }",
             "}"
         ]
     },
