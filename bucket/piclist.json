@@ -1,0 +1,43 @@
+{
+    "version": "3.7.1",
+    "description": "An efficient cloud storage and image hosting manager based on PicGo",
+    "homepage": "https://piclist.cn/",
+    "license": "MIT",
+    "notes": "PicList runs in portable mode; your configuration and data are persisted in '$persist_dir\\data'.",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Kuingsmile/PicList/releases/download/v3.7.1/PicList-Setup-3.7.1-x64-portable.7z",
+            "hash": "71c6b1d800fadd8598af0015030dc58490c47391c3a589abe0c4038362dc077f"
+        },
+        "arm64": {
+            "url": "https://github.com/Kuingsmile/PicList/releases/download/v3.7.1/PicList-Setup-3.7.1-arm64-portable.7z",
+            "hash": "e865b0c206d2bc431aee84295acba8fa0570e493252adc98130d53822260f127"
+        }
+    },
+    "post_install": [
+        "if (!(Test-Path \"$dir\\PORTABLE\")) { New-Item \"$dir\\PORTABLE\" -ItemType File | Out-Null }",
+        "Remove-Item \"$dir\\resources\\app-update.yml\" -Force -ErrorAction SilentlyContinue"
+    ],
+    "bin": "PicList.exe",
+    "shortcuts": [
+        [
+            "PicList.exe",
+            "PicList"
+        ]
+    ],
+    "persist": "data",
+    "pre_uninstall": "Get-Process -Name 'PicList' -ErrorAction SilentlyContinue | Where-Object { $_.Path -like \"$dir*\" } | Stop-Process -Force -ErrorAction SilentlyContinue",
+    "checkver": {
+        "github": "https://github.com/Kuingsmile/PicList"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Kuingsmile/PicList/releases/download/v$version/PicList-Setup-$version-x64-portable.7z"
+            },
+            "arm64": {
+                "url": "https://github.com/Kuingsmile/PicList/releases/download/v$version/PicList-Setup-$version-arm64-portable.7z"
+            }
+        }
+    }
+}

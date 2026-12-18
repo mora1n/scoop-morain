@@ -1,0 +1,53 @@
+{
+    "version": "1.15.0-beta.2",
+    "description": "Official native Windows GUI client for sing-box (SFW pre-release: alpha/beta/rc).",
+    "homepage": "https://sing-box.sagernet.org/clients/desktop/",
+    "license": "GPL-3.0-or-later",
+    "notes": [
+        "This package tracks SFW pre-releases (native Windows client with SFW.Service system service).",
+        "Requires Windows 10 version 2004 or later and administrator privileges (will prompt via UAC if not elevated).",
+        "Uninstalling preserves user data by default so updates and reinstalls remain seamless."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/SagerNet/sing-box/releases/download/v1.15.0-beta.2/SFW-1.15.0-beta.2-x64.exe#/setup.exe",
+            "hash": "0f79f1f5c10a127537bda672553c5ea281cda606078e1f6935af5b72dad43189"
+        },
+        "arm64": {
+            "url": "https://github.com/SagerNet/sing-box/releases/download/v1.15.0-beta.2/SFW-1.15.0-beta.2-arm64.exe#/setup.exe",
+            "hash": "b57f49b8f49c12e33e4ef28f960a5354765e3e488e796bd33a47e4610a31ef86"
+        }
+    },
+    "installer": {
+        "script": [
+            "$params = @{ FilePath = \"$dir\\setup.exe\"; ArgumentList = \"/S /D=$dir\\sing-box\"; Wait = $true }",
+            "if (!(is_admin)) { $params.Verb = 'RunAs' }",
+            "Start-Process @params",
+            "Remove-Item \"$dir\\setup.exe\" -Force -ErrorAction SilentlyContinue"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "$uninstaller = \"$dir\\sing-box\\Uninstall sing-box.exe\"",
+            "if (Test-Path $uninstaller) {",
+            "    $params = @{ FilePath = $uninstaller; ArgumentList = '/S'; Wait = $true }",
+            "    if (!(is_admin)) { $params.Verb = 'RunAs' }",
+            "    Start-Process @params",
+            "}"
+        ]
+    },
+    "checkver": {
+        "url": "https://github.com/SagerNet/sing-box/releases.atom",
+        "regex": "Repository/\\d+/v([\\d.]+-(?:alpha|beta|rc)\\.\\d+)<"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/SagerNet/sing-box/releases/download/v$version/SFW-$version-x64.exe#/setup.exe"
+            },
+            "arm64": {
+                "url": "https://github.com/SagerNet/sing-box/releases/download/v$version/SFW-$version-arm64.exe#/setup.exe"
+            }
+        }
+    }
+}
