@@ -1,5 +1,5 @@
 {
-    "version": "1.15.0-beta.4",
+    "version": "1.15.0-beta.5",
     "description": "Official native Windows GUI client for sing-box (SFW pre-release: alpha/beta/rc).",
     "homepage": "https://sing-box.sagernet.org/clients/desktop/",
     "license": "GPL-3.0-or-later",
@@ -10,12 +10,12 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/SagerNet/sing-box/releases/download/v1.15.0-beta.4/SFW-1.15.0-beta.4-x64.exe#/setup.exe",
-            "hash": "7a2606ca6a9ec49bfcfeef5bb6a0e510649cee90f7d5613252a70e2015080631"
+            "url": "https://github.com/SagerNet/sing-box/releases/download/v1.15.0-beta.5/SFW-1.15.0-beta.5-x64.exe#/setup.exe",
+            "hash": "22fca488fadc2fdd313bed3b769b0550c5ac2ef798a0ee7d579a2bd62d3a92e4"
         },
         "arm64": {
-            "url": "https://github.com/SagerNet/sing-box/releases/download/v1.15.0-beta.4/SFW-1.15.0-beta.4-arm64.exe#/setup.exe",
-            "hash": "6156dc8eb808438dbdec94c3bddb4aa086ce40f62db15018f123877c8a2c311c"
+            "url": "https://github.com/SagerNet/sing-box/releases/download/v1.15.0-beta.5/SFW-1.15.0-beta.5-arm64.exe#/setup.exe",
+            "hash": "82ed0fb236a7daaf6a6186f2c34e1a9864c1d325cc9aedb9912529c8ddd906ec"
         }
     },
     "installer": {
