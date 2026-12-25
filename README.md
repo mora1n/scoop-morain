@@ -1,242 +1,62 @@
-# Scoop Bucket
+<div align="center">
 
-[![Tests](https://github.com/mora1n/scoop-morain/actions/workflows/ci.yml/badge.svg)](https://github.com/mora1n/scoop-morain/actions/workflows/ci.yml)
-[![Excavator](https://github.com/mora1n/scoop-morain/actions/workflows/excavator.yml/badge.svg)](https://github.com/mora1n/scoop-morain/actions/workflows/excavator.yml)
+# scoop-morain
 
-A personal Scoop bucket for various applications and tools, with automated CI validation and scheduled updates via GitHub Actions.
+*A curated personal [Scoop](https://scoop.sh/) bucket with automated CI validation and scheduled updates.*
 
-## Installation
+[![CI](https://img.shields.io/github/actions/workflow/status/mora1n/scoop-morain/ci.yml?style=flat-square&label=CI)](https://github.com/mora1n/scoop-morain/actions/workflows/ci.yml)
+[![Excavator](https://img.shields.io/github/actions/workflow/status/mora1n/scoop-morain/excavator.yml?style=flat-square&label=Excavator)](https://github.com/mora1n/scoop-morain/actions/workflows/excavator.yml)
+[![License](https://img.shields.io/github/license/mora1n/scoop-morain?style=flat-square)](LICENSE)
 
-Add this bucket to your Scoop installation:
+[Quick Start](#quick-start) · [Apps](#apps) · [App Notes](#app-notes)
+
+</div>
+
+## Quick Start
 
 ```powershell
+# Add the bucket
 scoop bucket add scoop-morain https://github.com/mora1n/scoop-morain
+
+# Install an app
+scoop install scoop-morain/<app>
 ```
 
-## Available Apps
-
-| App | Version | Description |
-| --- | --- | --- |
-| `feishu` | `8.11.12` | Enterprise collaboration and communication platform (Feishu / Lark China) |
-| `kanata_wintercept` | `1.13.0` | Cross-platform software keyboard remapper with Interception driver support (GUI variant) |
-| `piclist` | `3.7.1` | Cloud storage and image hosting manager based on PicGo (portable mode) |
-| `sfw` | `1.14.10` | Official Windows GUI client for sing-box (SFW stable) |
-| `sfw-beta` | `1.15.0-beta.2` | Official native Windows GUI client for sing-box (SFW pre-release: alpha/beta/rc) |
-| `sing-box` | `1.14.10` | The universal proxy platform (CLI stable) |
-| `sing-box-beta` | `1.15.0-beta.2` | The universal proxy platform (CLI pre-release: alpha/beta/rc) |
-| `taskwarrior-tui` | `0.27.0` | Terminal user interface for Taskwarrior (`taskwarrior-tui`, `tt`) |
-| `weasel` | `0.17.4` | Rime Input Method Engine for Windows |
-
-### Feishu
-
-Enterprise collaboration and communication platform (Feishu / Lark China).
-
-**Install:**
-```powershell
-scoop install scoop-morain/feishu
-```
-
-**Features:**
-- Supports 64-bit and 32-bit Windows builds directly from official Feishu CDN
-- Automatically stops running tray instances during Scoop upgrades/uninstalls
-- Fast automated updates via official Feishu download API and MD5 verification
-
----
-
-### Kanata Wintercept
-
-A cross-platform software keyboard remapper with Interception driver support (GUI variant).
-
-**Install:**
-```powershell
-scoop install scoop-morain/kanata_wintercept
-```
-
-**Features:**
-- GUI wintercept variant (`kanata_windows_gui_wintercept_x64.exe`, alias: `kanata_wintercept`)
-- Automatic `interception.dll` extraction and bundling
-- Low-level keyboard input interception via the Interception driver
-- Configuration file persisted across updates
-
-**Configuration Location:** `$SCOOP/persist/kanata_wintercept/kanata.kbd`
-
-**Note:** The [Interception driver](https://github.com/oblitum/Interception) must be installed once with administrator privileges before using the wintercept variant.
-
----
-
-### PicList
-
-An efficient cloud storage and image hosting manager based on PicGo.
-
-**Install:**
-```powershell
-scoop install scoop-morain/piclist
-```
-
-**Features:**
-- Uses official GitHub Releases portable `.7z` archives (64-bit & ARM64)
-- Runs in true portable mode with user config, gallery DB, themes, and scripts persisted at `$SCOOP/persist/piclist/data`
-- Built-in updater disabled so updates are cleanly managed by Scoop
-- Automatically stops running instances before Scoop updates/uninstalls
-
----
-
-### SFW & SFW Beta (sing-box for Windows)
-
-Official Windows GUI client for sing-box, distributed alongside [SagerNet/sing-box](https://github.com/SagerNet/sing-box/releases).
-
-**Install:**
-```powershell
-# Stable (Electron-based, portable extraction)
-scoop install scoop-morain/sfw
-
-# Pre-release (alpha/beta/rc, native Windows client with SFW.Service)
-scoop install scoop-morain/sfw-beta
-```
-
-**Features:**
-- Supports 64-bit and ARM64 Windows builds
-- `sfw` extracts the embedded payload cleanly via Scoop's 7-Zip integration without creating a conflicting `sing-box` CLI shim
-- `sfw-beta` uses the official NSIS silent installer/uninstaller (with UAC elevation, clean Windows PowerShell `PSModulePath` isolation, and exit-code verification) to register `SFW.Service`, TUN support, and protocol handlers while keeping user data across updates, and exposes the `sfw-beta` command and `SFW Beta` Start Menu shortcut
-
-**Note:** `sfw-beta` requires Windows 10 version 2004 or later and administrator privileges.
-
----
-
-### sing-box & sing-box Beta
-
-The universal proxy platform (CLI).
-
-**Install:**
-```powershell
-# Stable
-scoop install scoop-morain/sing-box
-
-# Pre-release (alpha/beta/rc)
-scoop install scoop-morain/sing-box-beta
-```
-
-**Features:**
-- Supports 64-bit, 32-bit, and ARM64 Windows builds
-- Persists `config`, `config.d`, `config.json`, and `cache.db` in `$SCOOP/persist/<app>`
-- Automatically stops running `sing-box` CLI instances from the Scoop directory on upgrade/uninstall
-
-**Note:** TUN mode requires administrator privileges.
-
----
-
-### Taskwarrior TUI
-
-A terminal user interface for Taskwarrior.
-
-**Install:**
-```powershell
-scoop install scoop-morain/taskwarrior-tui
-```
-
-**Features:**
-- Fast, keyboard-driven terminal UI for Taskwarrior
-- Provides both `taskwarrior-tui` and `tt` commands
-- Supports 64-bit and 32-bit Windows builds
-
-**Note:** Requires Taskwarrior to be installed separately:
-```powershell
-scoop install main/task
-```
-
----
-
-### Weasel
-
-Rime Input Method Engine for Windows - A powerful and customizable Chinese input method.
-
-**Install:**
-```powershell
-scoop install scoop-morain/weasel
-```
-
-**Features:**
-- Rime input method engine with extensive YAML customization
-- User data persisted automatically at `$SCOOP/persist/weasel/Rime`
-- Start Menu shortcuts for Settings, Deploy, Dictionary Manager, Sync, Setup, and Server
-- Automatic TSF IME registration/unregistration (prompts for UAC elevation when required) and startup registration
-- Built-in auto-update check disabled so updates are managed cleanly by Scoop
-
-**Note:** Please log out or restart Windows after installation if the input method does not take effect immediately.
-
-## Usage
-
-After adding the bucket, install any app with:
+<details>
+<summary>Update & Uninstall</summary>
 
 ```powershell
-scoop install scoop-morain/<app-name>
-```
-
-Update apps:
-
-```powershell
-scoop update
-scoop update <app-name>
-```
-
-## Repository Structure
-
-```text
-scoop-morain/
-├── .github/workflows/
-│   ├── ci.yml
-│   └── excavator.yml
-├── bin/
-│   ├── auto-pr.ps1
-│   ├── checkhashes.ps1
-│   ├── checkurls.ps1
-│   ├── checkver.ps1
-│   ├── formatjson.ps1
-│   ├── missing-checkver.ps1
-│   └── test.ps1
-├── bucket/
-│   ├── feishu.json
-│   ├── kanata_wintercept.json
-│   ├── piclist.json
-│   ├── sfw-beta.json
-│   ├── sfw.json
-│   ├── sing-box-beta.json
-│   ├── sing-box.json
-│   ├── taskwarrior-tui.json
-│   └── weasel.json
-├── Scoop-Bucket.Tests.ps1
-├── README.md
-└── LICENSE
-```
-
-## Uninstallation
-
-Remove an app:
-
-```powershell
-scoop uninstall <app-name>
-```
-
-Remove this bucket:
-
-```powershell
+scoop update <app>
+scoop uninstall <app>
 scoop bucket rm scoop-morain
 ```
 
-## Contributing
+</details>
 
-This is a personal bucket, but suggestions and bug reports are welcome via Issues.
+## Apps
 
-## License
+| App | Arch | Description |
+| --- | --- | --- |
+| [`feishu`](bucket/feishu.json) | `x64`, `x86` | [Feishu](https://www.feishu.cn/) enterprise collaboration and communication platform (Lark China) |
+| [`kanata_wintercept`](bucket/kanata_wintercept.json) | `x64` | [Kanata](https://github.com/jtroo/kanata) keyboard remapper with Interception driver support (GUI variant) |
+| [`piclist`](bucket/piclist.json) | `x64`, `arm64` | [PicList](https://piclist.cn/) cloud storage and image hosting manager (portable mode) |
+| [`sfw`](bucket/sfw.json) | `x64`, `arm64` | Official Windows GUI client for [sing-box](https://sing-box.sagernet.org/clients/desktop/) (stable, portable) |
+| [`sfw-beta`](bucket/sfw-beta.json) | `x64`, `arm64` | Official native Windows GUI client for [sing-box](https://sing-box.sagernet.org/clients/desktop/) (pre-release, `SFW.Service`) |
+| [`sing-box`](bucket/sing-box.json) | `x64`, `x86`, `arm64` | [sing-box](https://sing-box.sagernet.org/) universal proxy platform CLI (stable) |
+| [`sing-box-beta`](bucket/sing-box-beta.json) | `x64`, `x86`, `arm64` | [sing-box](https://sing-box.sagernet.org/) universal proxy platform CLI (pre-release) |
+| [`taskwarrior-tui`](bucket/taskwarrior-tui.json) | `x64`, `x86` | Terminal UI for [Taskwarrior](https://github.com/kdheepak/taskwarrior-tui) (`taskwarrior-tui`, `tt`) |
+| [`weasel`](bucket/weasel.json) | `x64`, `x86` | [Rime](https://rime.im/) input method engine for Windows |
+| [`windbg`](bucket/windbg.json) | `x64`, `x86`, `arm64` | Modern [WinDbg](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/) debugger for crash dumps, user-mode, and kernel-mode debugging (`windbg`, `windbgx`) |
 
-MIT License
+> [!TIP]
+> Manifests are updated automatically every 4 hours by [Excavator](.github/workflows/excavator.yml). Check each manifest link above for the latest version.
 
-## Links
+## App Notes
 
-- [Scoop](https://scoop.sh/) - A command-line installer for Windows
-- [Feishu](https://www.feishu.cn/) - Enterprise collaboration platform
-- [Kanata](https://github.com/jtroo/kanata) - Keyboard remapper
-- [PicList](https://github.com/Kuingsmile/PicList) - Image hosting and cloud storage manager
-- [sing-box](https://github.com/SagerNet/sing-box) - Universal proxy platform & SFW client
-- [Taskwarrior TUI](https://github.com/kdheepak/taskwarrior-tui) - Terminal UI for Taskwarrior
-- [Weasel](https://github.com/rime/weasel) - Rime Input Method Engine for Windows
+- **`kanata_wintercept`** — Config persists at `$SCOOP/persist/kanata_wintercept/kanata.kbd`. Install the [Interception driver](https://github.com/oblitum/Interception) once as administrator before first use.
+- **`piclist`** — Runs in portable mode with data persisted at `$SCOOP/persist/piclist/data` and built-in auto-update disabled.
+- **`sfw` / `sfw-beta`** — `sfw` extracts portably without creating a `sing-box` CLI shim; `sfw-beta` runs the official NSIS installer (requires Windows 10 2004+ and administrator privileges) to register `SFW.Service` and TUN support.
+- **`sing-box` / `sing-box-beta`** — Persists `config`, `config.d`, `config.json`, and `cache.db` under `$SCOOP/persist/<app>`. TUN mode requires administrator privileges.
+- **`taskwarrior-tui`** — Requires Taskwarrior installed separately (`scoop install main/task`).
+- **`weasel`** — Persists user data at `$SCOOP/persist/weasel/Rime` and registers TSF IME + startup automatically. Log out or restart if the IME does not appear immediately.
+- **`windbg`** — Extracts the architecture-matched MSIX payload portably (requires Windows 10 build 17763 / 1809+) and exposes `windbg`, `windbgx`, and the **WinDbg** Start Menu shortcut.
