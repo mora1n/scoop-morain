@@ -1,0 +1,50 @@
+{
+    "version": "1.2612.1001.0",
+    "description": "Modern Windows debugger for analyzing crash dumps, debugging live user-mode and kernel-mode code, and inspecting CPU registers and memory",
+    "homepage": "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://learn.microsoft.com/en-us/legal/windows-sdk/windbg-preview---software-license-terms"
+    },
+    "notes": [
+        "Requires Windows 10 build 17763 (1809) or later.",
+        "Launch WinDbg via 'windbg', 'windbgx', or the Start Menu shortcut."
+    ],
+    "url": "https://windbg.download.prss.microsoft.com/dbazure/prod/1-2612-1001-0/windbg.msixbundle#/dl.7z",
+    "hash": "79e3f24d34d2858a06da383e99c8ef79b13d1c869fbbfd5812821bd7962cf63b",
+    "extract_to": "bundle",
+    "pre_install": [
+        "$archMap = @{ '64bit' = 'x64'; '32bit' = 'x86'; 'arm64' = 'arm64' }",
+        "$msixArch = $archMap[$architecture]",
+        "$manifestPath = \"$dir\\bundle\\AppxMetadata\\AppxBundleManifest.xml\"",
+        "$xml = [xml](Get-Content $manifestPath -Raw)",
+        "$pkg = @($xml.Bundle.Packages.Package | Where-Object { $_.Type -eq 'application' -and $_.Architecture -eq $msixArch })",
+        "if ($pkg.Count -ne 1) { abort \"Failed to locate $msixArch WinDbg MSIX package in bundle.\" }",
+        "Expand-7zipArchive \"$dir\\bundle\\$($pkg[0].FileName)\" \"$dir\" -Removal",
+        "Remove-Item \"$dir\\bundle\" -Recurse -Force -ErrorAction SilentlyContinue"
+    ],
+    "bin": [
+        [
+            "DbgX.Shell.exe",
+            "windbg"
+        ],
+        [
+            "DbgX.Shell.exe",
+            "windbgx"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "DbgX.Shell.exe",
+            "WinDbg"
+        ]
+    ],
+    "pre_uninstall": "Get-Process -Name 'DbgX.Shell' -ErrorAction SilentlyContinue | Where-Object { $_.Path -like \"$dir*\" } | Stop-Process -Force -ErrorAction SilentlyContinue",
+    "checkver": {
+        "url": "https://raw.githubusercontent.com/MicrosoftDocs/windows-driver-docs/refs/heads/staging/windows-driver-docs-pr/debuggercmds/windbg-release-notes.md",
+        "regex": "##\\s+(?:[vV]ersion\\s+)?(\\d+\\.\\d+\\.\\d+\\.\\d+)"
+    },
+    "autoupdate": {
+        "url": "https://windbg.download.prss.microsoft.com/dbazure/prod/$dashVersion/windbg.msixbundle#/dl.7z"
+    }
+}
