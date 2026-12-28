@@ -1,5 +1,5 @@
 {
-    "version": "1.14.11",
+    "version": "1.14.12",
     "description": "Official Windows GUI client for sing-box (SFW), the universal proxy platform.",
     "homepage": "https://sing-box.sagernet.org/clients/desktop/",
     "license": "GPL-3.0-or-later",
@@ -10,12 +10,12 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFW-1.14.11-x64.exe#/dl.7z",
-            "hash": "d40caf4c618223e154386027fa8ad7ba66c4ce0ec80d1cdc8fa0c9782f2f32bf"
+            "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.12/SFW-1.14.12-x64.exe#/dl.7z",
+            "hash": "815a82d61e2bbf190203854c95036c508c36d7223bed5d0d44172096d5973620"
         },
         "arm64": {
-            "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.11/SFW-1.14.11-arm64.exe#/dl.7z",
-            "hash": "692662ceb4f58a34ce7c4770a67dc47e664b8e8d69f11c91f470c45b1a8ba384"
+            "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.12/SFW-1.14.12-arm64.exe#/dl.7z",
+            "hash": "c80ec9e92f0602a3d63f0575a38a81c87653aa3a8362029648c3a9eb59b3460a"
         }
     },
     "pre_install": [
