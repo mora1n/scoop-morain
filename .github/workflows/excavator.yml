@@ -9,14 +9,92 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: excavator
+  cancel-in-progress: false
+
 jobs:
   excavate:
     name: Excavate
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
-      - name: Checkout
+      - name: Checkout Bucket
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: 'bucket_repo'
+      - name: Checkout Scoop
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ScoopInstaller/Scoop
+          path: 'scoop_core'
       - name: Excavate
-        uses: ScoopInstaller/GithubActions@5bceeda181721d9d10a18fdcc3ddca6f33467ae6 # v3.0.0
+        shell: pwsh
         env:
-          SKIP_UPDATED: 1
+          SCOOP_GH_TOKEN: ${{ github.token }}
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $ErrorActionPreference = 'Continue'
+          $scoopHome = Convert-Path '.\scoop_core'
+          $bucketRoot = Convert-Path '.\bucket_repo'
+          $env:SCOOP_HOME = $scoopHome
+          $env:SCOOP = Join-Path $env:RUNNER_TEMP 'scoop'
+          New-Item (Join-Path $env:SCOOP 'cache') -ItemType Directory -Force | Out-Null
+
+          & "$bucketRoot\bin\checkver.ps1" -Update -SkipUpdated
+
+          Push-Location $bucketRoot
+          try {
+              git config user.name 'github-actions[bot]'
+              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+              Add-Type -Path "$scoopHome\supporting\validator\bin\Scoop.Validator.dll"
+              $validator = New-Object Scoop.Validator("$scoopHome\schema.json", $true)
+
+              $committed = 0
+              $changed = @(git diff --name-only -- 'bucket/*.json')
+              foreach ($manifest in $changed) {
+                  if (-not $manifest) { continue }
+                  $fullPath = Join-Path $bucketRoot $manifest
+                  if (-not $validator.Validate($fullPath)) {
+                      Write-Warning "Skipping invalid manifest ${manifest}:`n$($validator.ErrorsAsString)"
+                      git checkout -- $manifest
+                      continue
+                  }
+
+                  git add $manifest
+                  $staged = @(git diff --cached --name-only -- $manifest)
+                  if ($staged.Count -eq 0) {
+                      Write-Host "Skipping $manifest (whitespace/EOL only)." -ForegroundColor Yellow
+                      continue
+                  }
+
+                  $app = [System.IO.Path]::GetFileNameWithoutExtension($manifest)
+                  $version = (Get-Content $fullPath -Raw | ConvertFrom-Json).version
+                  if (-not $version) {
+                      Write-Warning "Skipping $manifest (missing version)."
+                      git reset HEAD -- $manifest
+                      git checkout -- $manifest
+                      continue
+                  }
+
+                  $msg = "${app}: Update to version ${version}"
+                  Write-Host "Committing: $msg" -ForegroundColor Cyan
+                  git commit -m $msg
+                  if ($LASTEXITCODE -ne 0) { throw "git commit failed for $manifest" }
+                  $committed++
+              }
+
+              if ($committed -gt 0) {
+                  $branch = if ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { 'main' }
+                  git pull --rebase --autostash origin $branch
+                  if ($LASTEXITCODE -ne 0) { throw "git pull --rebase failed for $branch" }
+                  git push origin $branch
+                  if ($LASTEXITCODE -ne 0) { throw "git push failed for $branch" }
+                  Write-Host "Pushed $committed manifest update(s) to $branch." -ForegroundColor Green
+              } else {
+                  Write-Host 'All manifests are up to date.' -ForegroundColor Green
+              }
+          } finally {
+              Pop-Location
+          }
